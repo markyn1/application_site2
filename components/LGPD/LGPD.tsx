@@ -31,7 +31,7 @@ export default function LGPD() {
 
           <p className="lgpd-text">
             Para exercer seus direitos ou esclarecer dúvidas sobre o tratamento de dados, entre em contato com o
-            organização do projeto por meio dos canais de atendimento informados abaixo.
+            organização do projeto por meio dos canais de atendimento informados abaixo...
           </p>
         </div>
       </div>
