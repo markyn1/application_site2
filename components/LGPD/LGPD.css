@@ -22,6 +22,11 @@
   line-height: 1.25;
 }
 
+.lgpd-title span {
+  display: block;
+  margin-top: 0.5rem;
+}
+
 .lgpd-content {
   display: flex;
   flex-direction: column;

@@ -20,14 +20,30 @@ async function getGalleryImages(category: string): Promise<string[]> {
 
     console.log(`Fetching gallery for: ${category} -> Decoded: ${decodedCategory} -> Normalized: ${normalizedCategory}`);
 
-    const categoryPath = path.join(process.cwd(), "public", "galeria", normalizedCategory);
+    // List all directories in public/galeria to find the matching one case-insensitively
+    const galleryBasePath = path.join(process.cwd(), "public", "galeria");
+
+    if (!fs.existsSync(galleryBasePath)) {
+        console.log("Galeria base folder not found");
+        return [];
+    }
+
+    const entries = await fs.promises.readdir(galleryBasePath, { withFileTypes: true });
+
+    // Find directory that matches the normalized name (ignoring case)
+    const matchingDir = entries.find(entry =>
+        entry.isDirectory() &&
+        entry.name.toLowerCase().replace(/ /g, "-").normalize("NFD").replace(/[\u0300-\u036f]/g, "") === normalizedCategory
+    );
+
+    if (!matchingDir) {
+        console.log(`No directory found matching: ${normalizedCategory}`);
+        return [];
+    }
+
+    const categoryPath = path.join(galleryBasePath, matchingDir.name);
 
     try {
-        if (!fs.existsSync(categoryPath)) {
-            console.log(`Directory not found: ${categoryPath}`);
-            return [];
-        }
-
         const files = await fs.promises.readdir(categoryPath);
 
         // Filter for image files
@@ -35,8 +51,8 @@ async function getGalleryImages(category: string): Promise<string[]> {
             /\.(jpg|jpeg|png|webp|svg)$/i.test(file)
         );
 
-        // Map to public URL paths
-        return imageFiles.map(file => `/galeria/${normalizedCategory}/${file}`);
+        // Map to public URL paths using the REAL directory name found
+        return imageFiles.map(file => `/galeria/${matchingDir.name}/${file}`);
     } catch (error) {
         console.error(`Error reading gallery directory for ${category}:`, error);
         return [];
@@ -51,7 +67,7 @@ export default async function GalleryPage({ params }: { params: Promise<{ catego
     const images = await getGalleryImages(category);
 
     return (
-        <div className="container py-8 anime-fade-in">
+        <div className="w-full max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8 py-8 anime-fade-in">
             {/* Breadcrumb / Back Navigation */}
             <div className="mb-8">
                 <Link

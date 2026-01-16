@@ -6,8 +6,7 @@ export default function LGPD() {
       <div className="lgpd-container">
         <h2 className="lgpd-title">
           Lei Geral da Proteção de Dados
-          <br />
-          (LGPD)
+          <span>(LGPD)</span>
         </h2>
 
         <div className="lgpd-content">
